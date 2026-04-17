@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: weather-dashboard-backend
+    expose:
+      - "4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - USE_MOCK_DATA=true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: weather-dashboard-frontend
+    ports:
+      - "3010:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
